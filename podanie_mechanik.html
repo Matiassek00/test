@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Podanie — Project Erance</title>
+  <link rel="icon" href="../assets/img/logo.png" />
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="page">
+  <nav class="nav">
+    <div class="nav-left">
+      <a href="../index.html" class="brand"><img src="../assets/img/logo.png" alt="logo"><span>Project Erance</span></a>
+    </div>
+    <div class="nav-right">
+      <a href="../index.html">Home</a>
+      <a href="../frakcje.html">Frakcje</a>
+      <a href="../administracja.html">Administracja</a>
+      <a href="../regulamin.html">Regulamin</a>
+      <a href="../kontakt.html">Kontakt</a>
+      <a class="btn-discord" href="https://discord.gg/REPLACE" target="_blank">Discord</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header class="subheader">
+      <h1>Podanie</h1>
+      <p>Wypełnij formularz, żeby złożyć podanie — po wysłaniu dane trafią na Discord via webhook.</p>
+    </header>
+
+    <section class="form-wrap">
+      <form id="appForm" class="app-form">
+        <label>Nick (Discord)<input name="nick" required></label>
+        <label>SteamID / License<input name="steam" required></label>
+        <label>Wiek<input name="wiek" type="number" min="12" max="120" required></label>
+        <label>Motywacja<textarea name="motywacja" required></textarea></label>
+        <div class="form-actions">
+          <button type="submit" class="btn primary">Wyślij</button>
+          <button type="reset" class="btn ghost">Wyczyść</button>
+        </div>
+        <div id="status" class="status"></div>
+      </form>
+      <p class="note">Uwaga: w kodzie zmień wartość WEBHOOK_URL na Twój Discord webhook.</p>
+    </section>
+  </main>
+
+  <footer class="footer"><div>© Project Erance</div></footer>
+
+  <script>
+    const WEBHOOK_URL = "REPLACE_WITH_YOUR_WEBHOOK_URL"; // <- podmień tutaj
+    document.getElementById('appForm').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const status = document.getElementById('status');
+      status.textContent = 'Wysyłanie...';
+      const fd = new FormData(e.target);
+      const payload = {
+        username: 'Podania - Project Erance',
+        embeds: [{
+          title: 'Nowe podanie: ' + (fd.get('nick')||'-'),
+          fields: [
+            { name: 'Nick', value: fd.get('nick')||'-', inline: true },
+            { name: 'SteamID', value: fd.get('steam')||'-', inline: true },
+            { name: 'Wiek', value: fd.get('wiek')||'-', inline: true },
+            { name: 'Motywacja', value: (fd.get('motywacja')||'-').substring(0,1024) }
+          ],
+          timestamp: new Date().toISOString()
+        }]
+      };
+      if(!WEBHOOK_URL || WEBHOOK_URL.includes('REPLACE')){
+        status.innerHTML = '<span style="color:#ffbb55">Błąd: ustaw WEBHOOK_URL w kodzie.</span>';
+        return;
+      }
+      try{
+        const res = await fetch(WEBHOOK_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+        if(!res.ok) throw new Error('HTTP ' + res.status);
+        status.innerHTML = '<span style="color:#6fe79a">Wysłano pomyślnie!</span>';
+        e.target.reset();
+      }catch(err){
+        status.innerHTML = '<span style="color:#ff6b6b">Błąd: ' + err.message + '</span>';
+      }
+    });
+  </script>
+</body>
+</html>
